@@ -1,0 +1,73 @@
+# Prüft einmal im Monat, ob es neue Lebensmitteldaten gibt, und meldet sich mit einem GitHub-Issue
+# (GitHub schickt dem Besitzer des Repositorys dazu eine E-Mail).
+# 1. Bundeslebensmittelschlüssel: liegt auf blsdb.de eine neue ZIP-Datei als die in werkzeuge/bls/stand.txt?
+# 2. Open Food Facts: Katalog der 100.000 beliebtesten Produkte neu bauen; wenn er sich geändert hat, liegt er
+#    im Zweig "auto/katalog" bereit. Eingebaut und veröffentlicht wird erst nach Prüfung (neue App-Version).
+name: Daten prüfen
+
+on:
+  schedule:
+    - cron: "17 5 3 * *"   # am 3. jedes Monats, früh morgens
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  bls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Neue BLS-Version?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          seite=$(curl -sfL --retry 3 https://blsdb.de/download) || { echo "blsdb.de nicht erreichbar"; exit 0; }
+          dateien=$(echo "$seite" | grep -oiE '[A-Za-z0-9_.-]+\.zip' | sort -u)
+          echo "Gefunden: $dateien"
+          [ -n "$dateien" ] || { echo "Keine ZIP-Datei auf der Seite gefunden"; exit 0; }
+          bekannt=$(cat werkzeuge/bls/stand.txt)
+          if echo "$dateien" | grep -qxF "$bekannt" && [ "$(echo "$dateien" | wc -l)" -eq 1 ]; then
+            echo "Keine neue Version"; exit 0
+          fi
+          titel="Neue Version des Bundeslebensmittelschlüssels"
+          offen=$(gh issue list --state open --search "$titel in:title" --json number --jq length)
+          [ "$offen" = "0" ] || { echo "Issue schon offen"; exit 0; }
+          gh issue create --title "$titel" --body "Auf https://blsdb.de/download liegt jetzt: $(echo $dateien). Eingebaut ist: $bekannt.
+
+          Datei herunterladen und im Kalorien-Projekt an Claude schicken, dann wird sie eingebaut (Anleitung: werkzeuge/bls/LIESMICH.md)."
+
+  katalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Katalog aus Open Food Facts neu bauen
+        run: |
+          set -euo pipefail
+          cd werkzeuge/katalog
+          curl -sfL --retry 3 https://openfoodfacts-ds.s3.eu-west-3.amazonaws.com/en.openfoodfacts.org.products.csv.gz \
+            | gzip -dc | python3 -I filter.py /tmp/dach.jsonl
+          python3 -I baue.py /tmp/dach.jsonl /tmp/katalog.tsv.gz 100000
+      - name: Geändert? Dann im Zweig auto/katalog ablegen und melden
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          alt=$(gzip -dc app/src/main/assets/katalog.tsv.gzip | sha256sum | cut -c1-64)
+          neu=$(gzip -dc /tmp/katalog.tsv.gz | sha256sum | cut -c1-64)
+          [ "$alt" != "$neu" ] || { echo "Katalog unverändert"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B auto/katalog
+          cp /tmp/katalog.tsv.gz app/src/main/assets/katalog.tsv.gzip
+          git add app/src/main/assets/katalog.tsv.gzip
+          git commit -q -m "Katalog aus Open Food Facts aufgefrischt ($(date +%Y-%m-%d))"
+          git push -f origin auto/katalog
+          titel="Aufgefrischter Produktkatalog bereit"
+          offen=$(gh issue list --state open --search "$titel in:title" --json number --jq length)
+          [ "$offen" = "0" ] || { echo "Issue schon offen"; exit 0; }
+          gh issue create --title "$titel" --body "Der Katalog mit den 100.000 beliebtesten Markenprodukten aus Open Food Facts ist neu gebaut und liegt im Zweig auto/katalog.
+
+          Zum Einbauen: KatalogImport.VERSION hochzählen, neue App-Version bauen und veröffentlichen."
