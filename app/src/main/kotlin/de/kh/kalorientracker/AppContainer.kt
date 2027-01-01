@@ -28,6 +28,7 @@ class AppContainer(context: Context) {
     val healthConnect = de.kh.kalorientracker.gesundheit.HealthConnect(context, repo)
     val startdaten = StartdatenImport(context, db)
     val katalog = de.kh.kalorientracker.data.KatalogImport(context, db)
+    val bls = de.kh.kalorientracker.data.BlsImport(context, db)
     val aktualisierung = Aktualisierung(context)
     val sicherung = Sicherung(context, db)
     val fotos = de.kh.kalorientracker.data.Fotos(context)
@@ -72,6 +73,7 @@ class AppContainer(context: Context) {
             runCatching { sicherung.wiederherstellenFallsNoetig() }
             runCatching { startdaten.fallsLeer() }
             launch { gesundheitAbgleichenWennFaellig() }
+            runCatching { bls.fallsNoetig() }
             runCatching { katalog.fallsNoetig() }
             _katalogBereit.value = true
             runCatching { sicherung.schreibe() }

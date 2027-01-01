@@ -72,6 +72,8 @@
     <string name="produkt_anlegen">Produkt anlegen</string>
 
     <!-- Lebensmittel / Eintragen -->
+    <string name="bls_hinweis">Geprüfter Durchschnittswert aus dem Bundeslebensmittelschlüssel, der amtlichen deutschen Nährwerttabelle. Für ein bestimmtes Markenprodukt such nach der Marke oder scanne den Barcode.</string>
+    <string name="bls_kurz">Bundeslebensmittelschlüssel</string>
     <string name="startdaten_hinweis">Durchschnittswert für dieses Grundnahrungsmittel. Für ein bestimmtes Produkt such nach der Marke oder scanne den Barcode.</string>
     <string name="menge">Menge</string>
     <string name="menge_fehlt">Bitte eine Menge eingeben</string>
@@ -219,7 +221,7 @@
     <string name="nw_salz_g">Salz in g</string>
     <string name="produkt_privat">Eigene Produkte bleiben nur auf deinem Handy.</string>
     <string name="datenquellen">Datenquellen</string>
-    <string name="datenquellen_text">Produktdaten (mitgelieferte Datenbank, Barcode und Online-Suche): Open Food Facts (openfoodfacts.org), Daten unter der Open Database License (ODbL). Startwerte für Grundnahrungsmittel: eigene gerundete Durchschnittswerte. Schrift: Nunito, unter der SIL Open Font License.</string>
+    <string name="datenquellen_text">Produktdaten (mitgelieferte Datenbank, Barcode und Online-Suche): Open Food Facts (openfoodfacts.org), Daten unter der Open Database License (ODbL). Grundnahrungsmittel und Gerichte: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0, Karlsruhe, DOI 10.25826/Data20251217-134202-0, Lizenz CC BY 4.0 (creativecommons.org/licenses/by/4.0). Für die App umgerechnet: Getränke in ml, Portionsgrößen und Suchwörter ergänzt. Schrift: Nunito, unter der SIL Open Font License.</string>
     <!-- Version 0.3: Gewicht, Übersicht, Kalorien direkt, Aktivitäten, Updates -->
     <string name="gewicht_heute">Gewicht heute</string>
     <string name="gewicht_weniger">0,1 kg weniger</string>

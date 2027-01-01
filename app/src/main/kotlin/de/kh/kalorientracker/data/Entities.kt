@@ -44,8 +44,8 @@ data class ProfileEntity(
 )
 @Serializable
 data class FoodEntity(
-    @PrimaryKey val id: String,      // "start:apfel", später "off:<ean>", "usda:<id>", "user:<uuid>"
-    val source: String,              // "start" | "off" | "usda" | "user"
+    @PrimaryKey val id: String,      // "start:apfel", "bls:<BLS-Code>", "off:<ean>", "user:<uuid>"
+    val source: String,              // "start" | "bls" | "off" | "user" | "rezept"
     val barcode: String?,
     val name: String,
     val nameNorm: String,
