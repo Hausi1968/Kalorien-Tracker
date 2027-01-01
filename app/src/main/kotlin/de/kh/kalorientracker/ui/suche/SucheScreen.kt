@@ -363,6 +363,7 @@ fun herkunft(f: FoodEntity): String = f.brand ?: when (f.source) {
     "user" -> stringResource(R.string.eigenes_produkt)
     "rezept" -> stringResource(R.string.eigenes_rezept)
     "off" -> stringResource(R.string.open_food_facts)
+    "bls" -> stringResource(R.string.bls_kurz)
     else -> stringResource(R.string.grundnahrungsmittel)
 }
 

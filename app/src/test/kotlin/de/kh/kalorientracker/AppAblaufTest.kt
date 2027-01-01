@@ -98,22 +98,23 @@ class AppAblaufTest {
         rule.onNodeWithContentDescription("Eintrag hinzufügen").performClick()
         warteAufText("Lebensmittel suchen")
         rule.onNode(hasSetTextAction()).performTextInput("apfel")
-        warteAufText("52 kcal")
+        // "Apfel roh" mit 58 kcal aus dem Bundeslebensmittelschlüssel (wird beim Start vor dem Katalog eingelesen)
+        rule.waitUntil(20_000) { rule.onAllNodesWithText("58 kcal", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         foto("04-suche-apfel")
 
         // Die Trefferliste kann sich kurz neu aufbauen (Katalog wird im Hintergrund eingelesen): erst warten, dann tippen
-        tippeBisEsKlappt("Apfel")
+        tippeBisEsKlappt("Apfel roh")
         warteAufText("Schnell eintragen")
         foto("05-apfel-detail")
         rule.onNodeWithText("Eintragen").performClick()
         // Zurück im Tagebuch, sobald die Detailseite weg ist
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Schnell eintragen").fetchSemanticsNodes().isEmpty() }
         warteAufText("Apfel")
-        warteAufText("78")
+        warteAufText("87") // Stück (mittel) 150 g × 58 kcal/100 g
         foto("06-tagebuch-mit-apfel")
 
         // Bearbeiten: Eintrag antippen, Menge 2, speichern
-        tippeBisEsKlappt("Apfel")
+        tippeBisEsKlappt("Apfel roh")
         warteAufText("Speichern")
         foto("07-eintrag-bearbeiten")
     }

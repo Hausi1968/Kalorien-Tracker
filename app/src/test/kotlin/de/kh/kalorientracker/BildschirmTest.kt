@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -234,6 +235,31 @@ class BildschirmTest {
         println("NUTELLA " + nutella.take(3).joinToString { it.name + "/" + it.brand })
         // Zweiter Aufruf liest nichts neu ein
         runBlocking { de.kh.kalorientracker.data.KatalogImport(ctx, db).fallsNoetig() }
+        assertEquals(anzahl, runBlocking { db.food().anzahl() })
+    }
+
+    @Test fun blsErsetztStartdatenUndWirdGefunden() {
+        runBlocking { db.favorite().speichere(de.kh.kalorientracker.data.FavoriteEntity("start:apfel", 1L)) }
+        val start = System.currentTimeMillis()
+        runBlocking { de.kh.kalorientracker.data.BlsImport(ctx, db).fallsNoetig() }
+        println("BLS eingelesen in ${System.currentTimeMillis() - start} ms")
+        // Startdaten sind ersetzt, der Favorit zeigt jetzt auf den BLS-Apfel
+        assertEquals(null, runBlocking { db.food().lade("start:haferflocken") })
+        assertEquals(listOf("bls:F110100"), runBlocking { db.favorite().ladeIds() })
+        fun erster(s: String) = runBlocking { repo.suche(s) }.first()
+        assertEquals("Apfel roh", erster("apfel").name)
+        assertEquals("Erdbeere roh", erster("erdbeeren").name)
+        assertEquals("bls:C133000", erster("haferflocken").id)
+        assertTrue(runBlocking { repo.suche("nudeln") }.take(5).any { it.name.startsWith("Teigwaren") })
+        assertTrue(runBlocking { repo.suche("brokkoli") }.take(5).any { it.name.startsWith("Broccoli") })
+        // Portionen der alten Startdaten sind übernommen, Getränke zählen in ml
+        val milch = runBlocking { db.food().lade("bls:M111300") }!!
+        assertEquals("ml", milch.unitBase)
+        assertTrue(runBlocking { repo.portionen(milch.id) }.any { it.label == "Glas" && it.gramm == 200.0 })
+        assertNotNull(milch.mikros)
+        // Zweiter Aufruf liest nichts neu ein
+        val anzahl = runBlocking { db.food().anzahl() }
+        runBlocking { de.kh.kalorientracker.data.BlsImport(ctx, db).fallsNoetig() }
         assertEquals(anzahl, runBlocking { db.food().anzahl() })
     }
 

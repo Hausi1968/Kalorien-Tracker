@@ -262,6 +262,7 @@ fun DetailScreen(
             Text(herkunft(f), style = MaterialTheme.typography.bodyMedium, color = AppTheme.colors.textMuted)
             when (f.source) {
                 "start" -> HinweisBox(stringResource(R.string.startdaten_hinweis))
+                "bls" -> HinweisBox(stringResource(R.string.bls_hinweis))
                 "off" -> HinweisBox(stringResource(R.string.off_hinweis))
             }
             if (!f.naehrwerte100.plausibel()) HinweisBox(stringResource(R.string.unplausibel_hinweis), warnung = true)

@@ -179,12 +179,12 @@ class KalorienRepository(
 
     /** Lokale Suche: erstes Wort über das Suchverzeichnis, weitere Wörter als Filter, dann eigenes Ranking. */
     suspend fun suche(eingabe: String): List<FoodEntity> {
-        val woerter = SuchText.normalisiere(eingabe).split(' ').filter { it.isNotBlank() }
+        val woerter = SuchText.normalisiere(eingabe).split(' ').filter { it.isNotBlank() }.map(SuchText::grundform)
         val erstes = woerter.firstOrNull()?.takeIf { it.length >= 2 } ?: return emptyList()
         // Erstes Wort am Wortanfang, alle weiteren irgendwo im Namen: direkt in der Datenbank filtern,
         // damit das Limit erst nach dem Filter greift ("milch hafer" findet Hafermilch).
         val weitere = woerter.drop(1).distinct()
-        val ordnung = " ORDER BY (source IN ('start', 'user', 'rezept')) DESC, beliebtheit DESC, LENGTH(name) LIMIT 120"
+        val ordnung = " ORDER BY (source IN ('start', 'bls', 'user', 'rezept')) DESC, beliebtheit DESC, LENGTH(name) LIMIT 120"
         val weitereSql = weitere.joinToString("") { " AND (nameNorm LIKE ? OR LOWER(brand) LIKE ?)" }
         val weitereArgs = weitere.flatMap { listOf("%$it%", "%$it%") }
         // Schnell: Suchverzeichnis findet alle Namen und Marken, in denen ein Wort mit dem ersten Suchwort beginnt
@@ -210,7 +210,7 @@ class KalorienRepository(
             Ranking.Kandidat(
                 id = f.id,
                 name = f.name,
-                istGrundnahrungsmittel = f.source == "start",
+                istGrundnahrungsmittel = f.source == "start" || f.source == "bls",
                 beliebtheit = f.beliebtheit,
                 zuletztGegessenVorTagen = zuletzt[f.id]?.let { Duration.between(Instant.ofEpochMilli(it), jetzt).toDays().toInt() },
                 istFavorit = f.id in favoriten,
